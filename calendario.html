@@ -1,1 +1,105 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="only light">
+    <title>Calendario | SAMBI USACH</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a href="index.html" class="brand">
+            <span class="brand-badge">S</span>
+            <span class="brand-name">SAMBI</span>
+          </a>
+          <nav aria-label="Navegación principal">
+            <ul class="nav-list">
+              <li><a href="calendario.html" class="active">Calendario</a></li>
+              <li><a href="material.html">Material</a></li>
+              <li><a href="ranking.html">Profesores</a></li>
+              <li><a href="#admin">Administradores</a></li>
+            </ul>
+          </nav>
+        </div>
 
+        <div class="topbar-right">
+          <span class="user-email">mariano.ortiz.r@usach.cl</span>
+          <a href="index.html" class="btn-outline-sm">Salir</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <h1>Mi calendario académico</h1>
+        <p>Organiza tus PEP, controles, laboratorios y fechas clave del semestre.</p>
+      </div>
+
+      <div class="calendar-layout">
+        <!-- Cuadrícula del calendario -->
+        <section class="calendar-card" aria-label="Calendario mensual">
+          <div class="calendar-toolbar">
+            <h2 id="mes-anio">Diciembre 2026</h2>
+            <div class="month-nav">
+              <button type="button" id="btn-prev" class="btn-icon">← Anterior</button>
+              <button type="button" id="btn-hoy" class="btn-icon">Hoy</button>
+              <button type="button" id="btn-next" class="btn-icon">Siguiente →</button>
+            </div>
+          </div>
+
+          <div class="weekdays-grid">
+            <div>Lun</div>
+            <div>Mar</div>
+            <div>Mié</div>
+            <div>Jue</div>
+            <div>Vie</div>
+            <div>Sáb</div>
+            <div>Dom</div>
+          </div>
+
+          <div id="dias-grid" class="days-grid"></div>
+        </section>
+
+        <!-- Panel lateral para agregar y ver eventos -->
+        <aside class="sidebar-card">
+          <h3>Agregar fecha importante</h3>
+          <form id="form-evento">
+            <div class="form-group">
+              <label for="evento-titulo">Nombre (ej. PEP 2 Cálculo I)</label>
+              <input type="text" id="evento-titulo" placeholder="Ej. Control Física I" required>
+            </div>
+
+            <div class="form-group">
+              <label for="evento-fecha">Fecha</label>
+              <input type="date" id="evento-fecha" value="2026-12-28" required>
+            </div>
+
+            <div class="form-group">
+              <label for="evento-tipo">Tipo de evaluación</label>
+              <select id="evento-tipo">
+                <option value="pep">PEP / Prueba</option>
+                <option value="entrega">Entrega / Laboratorio</option>
+                <option value="otro">Inscripción / Otro</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary btn-full">+ Guardar en calendario</button>
+          </form>
+
+          <div class="upcoming-list">
+            <h3>Próximas fechas</h3>
+            <div id="lista-proximos"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script src="calendario.js"></script>
+  </body>
+</html>
