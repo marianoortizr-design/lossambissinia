@@ -5,12 +5,11 @@ const meses = [
 
 let fechaActual = new Date(2026, 11, 1); // Diciembre 2026
 
-// Eventos de ejemplo iniciales
 const eventosBase = [
-  { fecha: "2026-12-10", titulo: "PEP 2 Cálculo I", tipo: "pep" },
-  { fecha: "2026-12-17", titulo: "Entrega Lab Física", tipo: "entrega" },
-  { fecha: "2026-12-29", titulo: "Cierre de notas", tipo: "otro" },
-  { fecha: "2027-01-05", titulo: "Examen Álgebra I", tipo: "pep" }
+  { id: 1, fecha: "2026-12-10", titulo: "PEP 2 Cálculo I", tipo: "pep" },
+  { id: 2, fecha: "2026-12-17", titulo: "Entrega Lab Física", tipo: "entrega" },
+  { id: 3, fecha: "2026-12-29", titulo: "Cierre de notas", tipo: "otro" },
+  { id: 4, fecha: "2027-01-05", titulo: "Examen Álgebra I", tipo: "pep" }
 ];
 
 let eventos = JSON.parse(localStorage.getItem("sambi_eventos")) || eventosBase;
@@ -20,6 +19,16 @@ const diasGridEl = document.getElementById("dias-grid");
 const listaProximosEl = document.getElementById("lista-proximos");
 const inputFechaEl = document.getElementById("evento-fecha");
 
+function guardarYRenderizar() {
+  localStorage.setItem("sambi_eventos", JSON.stringify(eventos));
+  renderizarCalendario();
+}
+
+function eliminarEvento(id) {
+  eventos = eventos.filter(ev => ev.id !== id);
+  guardarYRenderizar();
+}
+
 function renderizarCalendario() {
   const anio = fechaActual.getFullYear();
   const mes = fechaActual.getMonth();
@@ -27,20 +36,17 @@ function renderizarCalendario() {
   mesAnioEl.textContent = `${meses[mes]} ${anio}`;
   diasGridEl.innerHTML = "";
 
-  // Primer día del mes (ajustado para que Lunes sea 0 y Domingo 6)
   let primerDia = new Date(anio, mes, 1).getDay();
   primerDia = primerDia === 0 ? 6 : primerDia - 1;
 
   const totalDias = new Date(anio, mes + 1, 0).getDate();
 
-  // Celdas vacías antes del día 1
   for (let i = 0; i < primerDia; i++) {
     const emptyCell = document.createElement("div");
     emptyCell.className = "day-cell empty";
     diasGridEl.appendChild(emptyCell);
   }
 
-  // Días del mes
   for (let dia = 1; dia <= totalDias; dia++) {
     const cell = document.createElement("div");
     cell.className = "day-cell";
@@ -54,7 +60,6 @@ function renderizarCalendario() {
     numEl.textContent = dia;
     cell.appendChild(numEl);
 
-    // Buscar eventos de este día
     const eventosDelDia = eventos.filter(e => e.fecha === fechaISO);
     eventosDelDia.forEach(ev => {
       const tag = document.createElement("div");
@@ -64,7 +69,6 @@ function renderizarCalendario() {
       cell.appendChild(tag);
     });
 
-    // Al hacer clic en un día, rellena la fecha en el formulario
     cell.addEventListener("click", () => {
       document.querySelectorAll(".day-cell").forEach(c => c.classList.remove("selected"));
       cell.classList.add("selected");
@@ -81,15 +85,30 @@ function renderizarProximos() {
   listaProximosEl.innerHTML = "";
   const ordenados = [...eventos].sort((a, b) => a.fecha.localeCompare(b.fecha));
 
+  if (ordenados.length === 0) {
+    listaProximosEl.innerHTML = `<p style="font-size: 0.85rem; color: #5A6562;">No hay fechas guardadas.</p>`;
+    return;
+  }
+
   ordenados.forEach(ev => {
     const item = document.createElement("div");
     item.className = "upcoming-item";
-    item.innerHTML = `<strong>${ev.titulo}</strong><span>${ev.fecha}</span>`;
+    item.innerHTML = `
+      <div>
+        <strong>${ev.titulo}</strong>
+        <span>${ev.fecha}</span>
+      </div>
+      <button type="button" class="btn-delete" title="Eliminar fecha">✕</button>
+    `;
+
+    item.querySelector(".btn-delete").addEventListener("click", () => {
+      eliminarEvento(ev.id);
+    });
+
     listaProximosEl.appendChild(item);
   });
 }
 
-// Botones de navegación
 document.getElementById("btn-prev").addEventListener("click", () => {
   fechaActual.setMonth(fechaActual.getMonth() - 1);
   renderizarCalendario();
@@ -105,7 +124,6 @@ document.getElementById("btn-hoy").addEventListener("click", () => {
   renderizarCalendario();
 });
 
-// Guardar nuevo evento
 document.getElementById("form-evento").addEventListener("submit", (e) => {
   e.preventDefault();
   const titulo = document.getElementById("evento-titulo").value.trim();
@@ -114,15 +132,12 @@ document.getElementById("form-evento").addEventListener("submit", (e) => {
 
   if (!titulo || !fecha) return;
 
-  eventos.push({ fecha, titulo, tipo });
-  localStorage.setItem("sambi_eventos", JSON.stringify(eventos));
-
+  eventos.push({ id: Date.now(), fecha, titulo, tipo });
   document.getElementById("evento-titulo").value = "";
-  
-  // Mover vista al mes del evento agregado
+
   const [y, m] = fecha.split("-");
   fechaActual = new Date(Number(y), Number(m) - 1, 1);
-  renderizarCalendario();
+  guardarYRenderizar();
 });
 
 renderizarCalendario();
