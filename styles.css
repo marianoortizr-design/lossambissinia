@@ -530,3 +530,34 @@ body {
     padding: 5px;
   }
 }
+
+
+
+/* Botón eliminar en próximas fechas */
+.upcoming-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-delete {
+  background: transparent;
+  border: 1px solid #E8E3DA;
+  color: #9B1C1C;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-delete:hover {
+  background: #FDE8E8;
+  border-color: #F8B4B4;
+}
