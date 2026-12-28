@@ -1,1 +1,224 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="only light">
+    <title>Ranking de profesores | SAMBI USACH</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a href="index.html" class="brand">
+            <span class="brand-badge">S</span>
+            <span class="brand-name">SAMBI</span>
+          </a>
+          <nav aria-label="Navegación principal">
+            <ul class="nav-list">
+              <li><a href="calendario.html">Calendario</a></li>
+              <li><a href="material.html">Material</a></li>
+              <li><a href="ranking.html" class="active">Profesores</a></li>
+              <li><a href="#admin">Administradores</a></li>
+            </ul>
+          </nav>
+        </div>
 
+        <div class="topbar-right">
+          <span class="user-email">mariano.ortiz.r@usach.cl</span>
+          <a href="index.html" class="btn-outline-sm">Salir</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <h1>Ranking de profesores</h1>
+        <p>Evaluaciones verificadas de estudiantes del módulo básico sobre metodología, exigencia y claridad.</p>
+      </div>
+
+      <div class="ranking-layout">
+        <!-- Columna izquierda: buscador y tarjetas -->
+        <section aria-label="Lista de profesores">
+          <div class="search-bar">
+            <input type="text" id="buscador-prof" placeholder="Buscar por nombre del profesor o asignatura (ej. Cálculo, Física)...">
+          </div>
+
+          <div id="lista-profesores" class="prof-list"></div>
+        </section>
+
+        <!-- Columna derecha: formulario para evaluar -->
+        <aside class="sidebar-card">
+          <h3>Evaluar a un profesor</h3>
+          <form id="form-ranking">
+            <div class="form-group">
+              <label for="prof-nombre">Nombre del profesor/a</label>
+              <input type="text" id="prof-nombre" placeholder="Ej. Prof. Carlos Muñoz" required>
+            </div>
+
+            <div class="form-group">
+              <label for="prof-ramo">Asignatura</label>
+              <select id="prof-ramo">
+                <option value="Cálculo I">Cálculo I</option>
+                <option value="Álgebra I">Álgebra I</option>
+                <option value="Física I">Física I</option>
+                <option value="Fundamentos de Computación">Fundamentos de Computación</option>
+                <option value="Química General">Química General</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="prof-nota">Nota general (1.0 a 7.0)</label>
+              <input type="number" id="prof-nota" min="1" max="7" step="0.1" value="6.2" required>
+            </div>
+
+            <div class="form-group">
+              <label for="prof-metodo">Estilo principal</label>
+              <select id="prof-metodo">
+                <option value="Explica claro · Exigencia media">Explica claro · Exigencia media</option>
+                <option value="Muy exigente · PEP difíciles">Muy exigente · PEP difíciles</option>
+                <option value="Usa ejercicios tipo PEP">Usa ejercicios tipo PEP</option>
+                <option value="Rápido en pizarra · Bueno en consultas">Rápido en pizarra · Bueno en consultas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="prof-comentario">Comentario breve</label>
+              <textarea id="prof-comentario" rows="3" placeholder="¿Cómo evalúa? ¿Recomiendas tomar el ramo con él/ella?" required></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary btn-full">Publicar evaluación</button>
+          </form>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+      const profesBase = [
+        {
+          id: 1,
+          nombre: "Prof. Andrés Valenzuela",
+          ramo: "Cálculo I",
+          nota: 6.5,
+          votos: 34,
+          etiquetas: ["Explica claro", "Ejercicios tipo PEP", "Exigencia media"],
+          comentario: "Hace muchos ejercicios en pizarra muy parecidos a lo que entra en las PEP. Si vas a clases y haces las guías, pasas sin problema."
+        },
+        {
+          id: 2,
+          nombre: "Prof. Claudia Rojas",
+          ramo: "Álgebra I",
+          nota: 6.1,
+          votos: 28,
+          etiquetas: ["Ordenada", "Buena disposición", "Controles semanales"],
+          comentario: "Sus apuntes son súper ordenados y responde todas las dudas al final de la clase. Evalúa harta demostración."
+        },
+        {
+          id: 3,
+          nombre: "Prof. Roberto Soto",
+          ramo: "Física I",
+          nota: 5.4,
+          votos: 41,
+          etiquetas: ["Muy exigente", "PEP difíciles", "Sabe muchísimo"],
+          comentario: "Domina el ramo pero avanza rápido. Recomiendo ir con la materia leída de antes y aprovechar las ayudantías."
+        },
+        {
+          id: 4,
+          nombre: "Prof. Daniela Pérez",
+          ramo: "Fundamentos de Computación",
+          nota: 6.8,
+          votos: 19,
+          etiquetas: ["Muy cercana", "Laboratorios prácticos", "Explica desde cero"],
+          comentario: "Ideal si nunca has programado antes. Explica paso a paso en Python y da buen feedback en los laboratorios."
+        }
+      ];
+
+      let profesores = JSON.parse(localStorage.getItem("sambi_profes")) || profesBase;
+
+      const listaEl = document.getElementById("lista-profesores");
+      const buscadorEl = document.getElementById("buscador-prof");
+
+      function renderizarProfesores(filtro = "") {
+        listaEl.innerHTML = "";
+        const texto = filtro.toLowerCase();
+
+        const filtrados = profesores
+          .filter(p => p.nombre.toLowerCase().includes(texto) || p.ramo.toLowerCase().includes(texto))
+          .sort((a, b) => b.nota - a.nota);
+
+        if (filtrados.length === 0) {
+          listaEl.innerHTML = `<p style="color: #5A6562;">No se encontraron profesores con ese filtro.</p>`;
+          return;
+        }
+
+        filtrados.forEach(prof => {
+          const card = document.createElement("article");
+          card.className = "prof-card";
+
+          const tagsHTML = prof.etiquetas.map(t => `<span class="prof-tag">${t}</span>`).join("");
+
+          card.innerHTML = `
+            <div class="prof-header">
+              <div class="prof-info">
+                <h2>${prof.nombre}</h2>
+                <span class="prof-ramo">${prof.ramo}</span>
+              </div>
+              <div class="prof-score-box">
+                <span class="prof-score">★ ${Number(prof.nota).toFixed(1)}</span>
+                <span class="prof-votes">${prof.votos} evaluaciones</span>
+              </div>
+            </div>
+            <div class="prof-tags">${tagsHTML}</div>
+            <p class="prof-comment">"${prof.comentario}"</p>
+          `;
+
+          listaEl.appendChild(card);
+        });
+      }
+
+      buscadorEl.addEventListener("input", (e) => {
+        renderizarProfesores(e.target.value);
+      });
+
+      document.getElementById("form-ranking").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nombre = document.getElementById("prof-nombre").value.trim();
+        const ramo = document.getElementById("prof-ramo").value;
+        const nota = parseFloat(document.getElementById("prof-nota").value);
+        const metodo = document.getElementById("prof-metodo").value;
+        const comentario = document.getElementById("prof-comentario").value.trim();
+
+        if (!nombre || !comentario) return;
+
+        // Revisar si el profesor ya existe para promediar su nota
+        const existente = profesores.find(p => p.nombre.toLowerCase() === nombre.toLowerCase() && p.ramo === ramo);
+
+        if (existente) {
+          existente.nota = ((existente.nota * existente.votos) + nota) / (existente.votos + 1);
+          existente.votos += 1;
+          existente.comentario = comentario;
+        } else {
+          profesores.unshift({
+            id: Date.now(),
+            nombre,
+            ramo,
+            nota,
+            votos: 1,
+            etiquetas: metodo.split(" · "),
+            comentario
+          });
+        }
+
+        localStorage.setItem("sambi_profes", JSON.stringify(profesores));
+        e.target.reset();
+        renderizarProfesores(buscadorEl.value);
+      });
+
+      renderizarProfesores();
+    </script>
+  </body>
+</html>
