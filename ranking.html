@@ -36,189 +36,199 @@
     </header>
 
     <main class="container">
-      <div class="page-header">
-        <h1>Ranking de profesores</h1>
-        <p>Evaluaciones verificadas de estudiantes del módulo básico sobre metodología, exigencia y claridad.</p>
+      <div class="ranking-top">
+        <div class="page-header" style="margin-bottom: 0;">
+          <h1>Ranking de profesores</h1>
+          <p>Son opiniones de estudiantes con cuenta, una evaluación por persona. Fíjate siempre en cuántas evaluaciones hay detrás.</p>
+        </div>
+        <button type="button" id="btn-abrir-agregar" class="btn-primary" style="border:none; cursor:pointer; font-family:inherit; flex-shrink:0;">+ Agregar profesor</button>
       </div>
 
-      <div class="ranking-layout">
-        <!-- Columna izquierda: buscador y tarjetas -->
-        <section aria-label="Lista de profesores">
-          <div class="search-bar">
-            <input type="text" id="buscador-prof" placeholder="Buscar por nombre del profesor o asignatura (ej. Cálculo, Física)...">
-          </div>
-
-          <div id="lista-profesores" class="prof-list"></div>
-        </section>
-
-        <!-- Columna derecha: formulario para evaluar -->
-        <aside class="sidebar-card">
-          <h3>Evaluar a un profesor</h3>
-          <form id="form-ranking">
-            <div class="form-group">
-              <label for="prof-nombre">Nombre del profesor/a</label>
-              <input type="text" id="prof-nombre" placeholder="Ej. Prof. Carlos Muñoz" required>
-            </div>
-
-            <div class="form-group">
-              <label for="prof-ramo">Asignatura</label>
-              <select id="prof-ramo">
-                <option value="Cálculo I">Cálculo I</option>
-                <option value="Álgebra I">Álgebra I</option>
-                <option value="Física I">Física I</option>
-                <option value="Fundamentos de Computación">Fundamentos de Computación</option>
-                <option value="Química General">Química General</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="prof-nota">Nota general (1.0 a 7.0)</label>
-              <input type="number" id="prof-nota" min="1" max="7" step="0.1" value="6.2" required>
-            </div>
-
-            <div class="form-group">
-              <label for="prof-metodo">Estilo principal</label>
-              <select id="prof-metodo">
-                <option value="Explica claro · Exigencia media">Explica claro · Exigencia media</option>
-                <option value="Muy exigente · PEP difíciles">Muy exigente · PEP difíciles</option>
-                <option value="Usa ejercicios tipo PEP">Usa ejercicios tipo PEP</option>
-                <option value="Rápido en pizarra · Bueno en consultas">Rápido en pizarra · Bueno en consultas</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="prof-comentario">Comentario breve</label>
-              <textarea id="prof-comentario" rows="3" placeholder="¿Cómo evalúa? ¿Recomiendas tomar el ramo con él/ella?" required></textarea>
-            </div>
-
-            <button type="submit" class="btn-primary btn-full">Publicar evaluación</button>
-          </form>
-        </aside>
+      <div class="sort-bar">
+        <span>Ordenar por</span>
+        <button type="button" class="sort-pill active" data-sort="evaluar">Forma de evaluar</button>
+        <button type="button" class="sort-pill" data-sort="exigencia">Exigencia</button>
+        <button type="button" class="sort-pill" data-sort="recomendacion">Recomendación</button>
       </div>
+
+      <div id="lista-profesores"></div>
     </main>
 
+    <!-- MODAL 1: AGREGAR PROFESOR -->
+    <div id="modal-agregar" class="modal-backdrop">
+      <div class="modal-box">
+        <button type="button" class="modal-close" data-close="modal-agregar">✕</button>
+        <h2>Agregar profesor</h2>
+        <p class="modal-sub">Usa la plantilla oficial del módulo básico y revisa que no esté ya en la lista.</p>
+
+        <form id="form-agregar-prof">
+          <div class="form-group">
+            <label for="nuevo-nombre">Nombre completo</label>
+            <input type="text" id="nuevo-nombre" placeholder="Ej. María José Contreras" required>
+          </div>
+
+          <div class="form-group">
+            <label for="nuevo-depto">Departamento (opcional)</label>
+            <input type="text" id="nuevo-depto" placeholder="Matemática y Ciencia de la Computación">
+          </div>
+
+          <div class="form-group">
+            <label>Ramos que dicta</label>
+            <div id="ramos-container" class="ramos-selector"></div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="submit" class="btn-primary" style="border:none; cursor:pointer; font-family:inherit;">Agregar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: EVALUAR PROFESOR -->
+    <div id="modal-evaluar" class="modal-backdrop">
+      <div class="modal-box">
+        <button type="button" class="modal-close" data-close="modal-evaluar">✕</button>
+        <h2 id="eval-titulo">Evaluar a Profesor</h2>
+        <p class="modal-sub">Solo puedes evaluarlo una vez.</p>
+
+        <form id="form-evaluar-prof">
+          <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:8px;">Método de enseñanza</label>
+          <div class="method-grid" id="metodos-grid">
+            <button type="button" class="method-card selected" data-metodo="Aula invertida">
+              <strong>Aula invertida</strong>
+              <span>Se espera que estudies la materia en casa</span>
+            </button>
+            <button type="button" class="method-card" data-metodo="Expositiva">
+              <strong>Expositiva</strong>
+              <span>Explica toda la materia en clase</span>
+            </button>
+            <button type="button" class="method-card" data-metodo="Basada en ejercicios">
+              <strong>Basada en ejercicios</strong>
+              <span>La clase se centra en resolver problemas</span>
+            </button>
+            <button type="button" class="method-card" data-metodo="Participativa">
+              <strong>Participativa</strong>
+              <span>Trabajo en grupo y discusión en clase</span>
+            </button>
+          </div>
+
+          <label style="display:block; font-size:0.85rem; font-weight:700;">Forma de evaluar</label>
+          <div class="scale-row" id="scale-evaluar">
+            <button type="button" class="scale-btn" data-val="1">1</button>
+            <button type="button" class="scale-btn" data-val="2">2</button>
+            <button type="button" class="scale-btn" data-val="3">3</button>
+            <button type="button" class="scale-btn selected" data-val="4">4</button>
+            <button type="button" class="scale-btn" data-val="5">5</button>
+          </div>
+          <p class="scale-hint">1 = injusta · 5 = justa y acorde a lo enseñado</p>
+
+          <label style="display:block; font-size:0.85rem; font-weight:700;">Exigencia</label>
+          <div class="scale-row" id="scale-exigencia">
+            <button type="button" class="scale-btn" data-val="1">1</button>
+            <button type="button" class="scale-btn" data-val="2">2</button>
+            <button type="button" class="scale-btn selected" data-val="3">3</button>
+            <button type="button" class="scale-btn" data-val="4">4</button>
+            <button type="button" class="scale-btn" data-val="5">5</button>
+          </div>
+          <p class="scale-hint">1 = muy relajado · 5 = muy exigente</p>
+
+          <label class="switch-row">
+            <input type="checkbox" id="eval-recomienda" checked>
+            <span>Lo recomendaría al inscribir</span>
+          </label>
+
+          <div class="form-group">
+            <label for="eval-comentario">Comentario (opcional)</label>
+            <textarea id="eval-comentario" rows="3" placeholder="Qué conviene saber antes de inscribirlo"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="submit" class="btn-primary" style="border:none; cursor:pointer; font-family:inherit;">Guardar evaluación</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script>
-      const profesBase = [
+      const ramosModuloBasico = [
+        "Álgebra I", "Cálculo I", "Física I", "Introducción a la Ingeniería",
+        "Álgebra II", "Cálculo II", "Física II",
+        "Fundamentos de Computación y Programación", "Química General",
+        "Cálculo III", "Ecuaciones Diferenciales",
+        "Electricidad y Magnetismo", "Análisis Estadístico"
+      ];
+
+      const profesIniciales = [
         {
           id: 1,
-          nombre: "Prof. Andrés Valenzuela",
-          ramo: "Cálculo I",
-          nota: 6.5,
-          votos: 34,
-          etiquetas: ["Explica claro", "Ejercicios tipo PEP", "Exigencia media"],
-          comentario: "Hace muchos ejercicios en pizarra muy parecidos a lo que entra en las PEP. Si vas a clases y haces las guías, pasas sin problema."
+          nombre: "Andrés Valenzuela",
+          depto: "Matemática y Ciencia de la Computación",
+          ramos: ["Cálculo I", "Cálculo II"],
+          evaluaciones: 18,
+          metodo: "Basada en ejercicios",
+          evaluarProm: 4.6,
+          exigenciaProm: 3.4,
+          recomiendaPct: 94,
+          comentario: "Hace ejercicios en pizarra muy parecidos a las PEP. Si vas a clases, pasas.",
+          evaluadoPorMi: false
         },
         {
           id: 2,
-          nombre: "Prof. Claudia Rojas",
-          ramo: "Álgebra I",
-          nota: 6.1,
-          votos: 28,
-          etiquetas: ["Ordenada", "Buena disposición", "Controles semanales"],
-          comentario: "Sus apuntes son súper ordenados y responde todas las dudas al final de la clase. Evalúa harta demostración."
+          nombre: "Claudia Rojas",
+          depto: "Matemática y Ciencia de la Computación",
+          ramos: ["Álgebra I", "Álgebra II"],
+          evaluaciones: 12,
+          metodo: "Expositiva",
+          evaluarProm: 4.2,
+          exigenciaProm: 3.8,
+          recomiendaPct: 83,
+          comentario: "Apuntes súper ordenados y responde dudas al final de la clase.",
+          evaluadoPorMi: false
         },
         {
           id: 3,
-          nombre: "Prof. Roberto Soto",
-          ramo: "Física I",
-          nota: 5.4,
-          votos: 41,
-          etiquetas: ["Muy exigente", "PEP difíciles", "Sabe muchísimo"],
-          comentario: "Domina el ramo pero avanza rápido. Recomiendo ir con la materia leída de antes y aprovechar las ayudantías."
-        },
-        {
-          id: 4,
-          nombre: "Prof. Daniela Pérez",
-          ramo: "Fundamentos de Computación",
-          nota: 6.8,
-          votos: 19,
-          etiquetas: ["Muy cercana", "Laboratorios prácticos", "Explica desde cero"],
-          comentario: "Ideal si nunca has programado antes. Explica paso a paso en Python y da buen feedback en los laboratorios."
+          nombre: "Roberto Soto",
+          depto: "Física",
+          ramos: ["Física I", "Electricidad y Magnetismo"],
+          evaluaciones: 24,
+          metodo: "Aula invertida",
+          evaluarProm: 3.5,
+          exigenciaProm: 4.7,
+          recomiendaPct: 62,
+          comentario: "Domina el ramo pero exige llegar con la materia leída de antes.",
+          evaluadoPorMi: false
         }
       ];
 
-      let profesores = JSON.parse(localStorage.getItem("sambi_profes")) || profesBase;
+      let profesores = JSON.parse(localStorage.getItem("sambi_profes_v2")) || profesIniciales;
+      let criterioOrden = "evaluar";
+      let profEvaluandoId = null;
 
-      const listaEl = document.getElementById("lista-profesores");
-      const buscadorEl = document.getElementById("buscador-prof");
+      // Renderizar chips de ramos en modal agregar
+      const ramosContainer = document.getElementById("ramos-container");
+      ramosModuloBasico.forEach(ramo => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ramo-toggle";
+        btn.textContent = ramo;
+        btn.addEventListener("click", () => btn.classList.toggle("selected"));
+        ramosContainer.appendChild(btn);
+      });
 
-      function renderizarProfesores(filtro = "") {
-        listaEl.innerHTML = "";
-        const texto = filtro.toLowerCase();
-
-        const filtrados = profesores
-          .filter(p => p.nombre.toLowerCase().includes(texto) || p.ramo.toLowerCase().includes(texto))
-          .sort((a, b) => b.nota - a.nota);
-
-        if (filtrados.length === 0) {
-          listaEl.innerHTML = `<p style="color: #5A6562;">No se encontraron profesores con ese filtro.</p>`;
-          return;
-        }
-
-        filtrados.forEach(prof => {
-          const card = document.createElement("article");
-          card.className = "prof-card";
-
-          const tagsHTML = prof.etiquetas.map(t => `<span class="prof-tag">${t}</span>`).join("");
-
-          card.innerHTML = `
-            <div class="prof-header">
-              <div class="prof-info">
-                <h2>${prof.nombre}</h2>
-                <span class="prof-ramo">${prof.ramo}</span>
-              </div>
-              <div class="prof-score-box">
-                <span class="prof-score">★ ${Number(prof.nota).toFixed(1)}</span>
-                <span class="prof-votes">${prof.votos} evaluaciones</span>
-              </div>
-            </div>
-            <div class="prof-tags">${tagsHTML}</div>
-            <p class="prof-comment">"${prof.comentario}"</p>
-          `;
-
-          listaEl.appendChild(card);
-        });
+      function guardarProfes() {
+        localStorage.setItem("sambi_profes_v2", JSON.stringify(profesores));
+        renderizarLista();
       }
 
-      buscadorEl.addEventListener("input", (e) => {
-        renderizarProfesores(e.target.value);
-      });
+      function renderizarLista() {
+        const listaEl = document.getElementById("lista-profesores");
+        listaEl.innerHTML = "";
 
-      document.getElementById("form-ranking").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nombre = document.getElementById("prof-nombre").value.trim();
-        const ramo = document.getElementById("prof-ramo").value;
-        const nota = parseFloat(document.getElementById("prof-nota").value);
-        const metodo = document.getElementById("prof-metodo").value;
-        const comentario = document.getElementById("prof-comentario").value.trim();
+        const ordenados = [...profesores].sort((a, b) => {
+          if (a.evaluaciones === 0) return 1;
+          if (b.evaluaciones === 0) return -1;
+          if (criterioOrden === "evaluar") return b.evaluarProm - a.evaluarProm;
+          if (criterioOrden === "exigencia") return b.exigenciaProm - a.exigenciaProm;
+          return b.recomiendaPct - a.recomiendaPct;
+        });
 
-        if (!nombre || !comentario) return;
-
-        // Revisar si el profesor ya existe para promediar su nota
-        const existente = profesores.find(p => p.nombre.toLowerCase() === nombre.toLowerCase() && p.ramo === ramo);
-
-        if (existente) {
-          existente.nota = ((existente.nota * existente.votos) + nota) / (existente.votos + 1);
-          existente.votos += 1;
-          existente.comentario = comentario;
-        } else {
-          profesores.unshift({
-            id: Date.now(),
-            nombre,
-            ramo,
-            nota,
-            votos: 1,
-            etiquetas: metodo.split(" · "),
-            comentario
-          });
-        }
-
-        localStorage.setItem("sambi_profes", JSON.stringify(profesores));
-        e.target.reset();
-        renderizarProfesores(buscadorEl.value);
-      });
-
-      renderizarProfesores();
-    </script>
-  </body>
-</html>
