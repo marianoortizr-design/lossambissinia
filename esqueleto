@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sambi | Comunidad estudiantil USACH</title>
+  </head>
+  <body>
+    <header>
+      <a href="#inicio" aria-label="Sambi, ir al inicio">Sambi</a>
+      <nav aria-label="Navegación principal">
+        <ul>
+          <li><a href="#calendario">Calendario</a></li>
+          <li><a href="#ranking">Ranking de profesores</a></li>
+          <li><a href="#material">Material de estudio</a></li>
+        </ul>
+      </nav>
+      <a href="#iniciar-sesion">Iniciar sesión</a>
+    </header>
+
+    <main id="inicio">
+      <h1>Tu espacio para la vida universitaria</h1>
+      <p>Calendario, opiniones y material compartido por estudiantes USACH.</p>
+
+      <section id="calendario" aria-labelledby="calendario-titulo">
+        <h2 id="calendario-titulo">Calendario</h2>
+        <p>Vista de ejemplo: diciembre de 2026.</p>
+        <div>
+          <button type="button" aria-label="Mes anterior">Mes anterior</button>
+          <strong>Diciembre 2026</strong>
+          <button type="button" aria-label="Mes siguiente">Mes siguiente</button>
+        </div>
+        <table>
+          <caption>Calendario de diciembre de 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col">Lunes</th>
+              <th scope="col">Martes</th>
+              <th scope="col">Miércoles</th>
+              <th scope="col">Jueves</th>
+              <th scope="col">Viernes</th>
+              <th scope="col">Sábado</th>
+              <th scope="col">Domingo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td></td>
+              <td><time datetime="2026-12-01">1</time></td>
+              <td><time datetime="2026-12-02">2</time></td>
+              <td><time datetime="2026-12-03">3</time></td>
+              <td><time datetime="2026-12-04">4</time></td>
+              <td><time datetime="2026-12-05">5</time></td>
+              <td><time datetime="2026-12-06">6</time></td>
+            </tr>
+            <tr>
+              <td><time datetime="2026-12-07">7</time></td>
+              <td><time datetime="2026-12-08">8</time></td>
+              <td><time datetime="2026-12-09">9</time></td>
+              <td><time datetime="2026-12-10">10</time></td>
+              <td><time datetime="2026-12-11">11</time></td>
+              <td><time datetime="2026-12-12">12</time></td>
+              <td><time datetime="2026-12-13">13</time></td>
+            </tr>
+            <tr>
+              <td><time datetime="2026-12-14">14</time></td>
+              <td><time datetime="2026-12-15">15</time></td>
+              <td><time datetime="2026-12-16">16</time></td>
+              <td><time datetime="2026-12-17">17</time></td>
+              <td><time datetime="2026-12-18">18</time></td>
+              <td><time datetime="2026-12-19">19</time></td>
+              <td><time datetime="2026-12-20">20</time></td>
+            </tr>
+            <tr>
+              <td><time datetime="2026-12-21">21</time></td>
+              <td><time datetime="2026-12-22">22</time></td>
+              <td><time datetime="2026-12-23">23</time></td>
+              <td><time datetime="2026-12-24">24</time></td>
+              <td><time datetime="2026-12-25">25</time></td>
+              <td><time datetime="2026-12-26">26</time></td>
+              <td><time datetime="2026-12-27">27</time></td>
+            </tr>
+            <tr>
+              <td><time datetime="2026-12-28">28</time></td>
+              <td><time datetime="2026-12-29">29</time></td>
+              <td><time datetime="2026-12-30">30</time></td>
+              <td><time datetime="2026-12-31">31</time></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Próximas actividades</h3>
+        <p>Aún no hay actividades para mostrar.</p>
+      </section>
+
+      <section id="ranking" aria-labelledby="ranking-titulo">
+        <h2 id="ranking-titulo">Ranking de profesores</h2>
+        <p>Opiniones y valoraciones compartidas por estudiantes.</p>
+        <table>
+          <caption>Ranking de profesores</caption>
+          <thead>
+            <tr>
+              <th scope="col">Posición</th>
+              <th scope="col">Profesor/a</th>
+              <th scope="col">Asignatura</th>
+              <th scope="col">Valoración</th>
+              <th scope="col">Reseñas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5">Todavía no hay valoraciones.</td>
+            </tr>
+          </tbody>
+        </table>
+        <a href="#iniciar-sesion">Compartir una valoración</a>
+      </section>
+
+      <section id="material" aria-labelledby="material-titulo">
+        <h2 id="material-titulo">Material de estudio</h2>
+        <p>Encuentra apuntes y recursos compartidos por otros estudiantes.</p>
+        <form>
+          <fieldset>
+            <legend>Compartir material</legend>
+            <p>
+              <label for="titulo-material">Título del material</label>
+              <input id="titulo-material" name="titulo" type="text" required>
+            </p>
+            <p>
+              <label for="asignatura-material">Asignatura</label>
+              <input id="asignatura-material" name="asignatura" type="text" required>
+            </p>
+            <p>
+              <label for="descripcion-material">Descripción (opcional)</label>
+              <textarea id="descripcion-material" name="descripcion" rows="3"></textarea>
+            </p>
+            <p>
+              <label for="archivo-material">Archivo (PDF, documento o imagen)</label>
+              <input
+                id="archivo-material"
+                name="archivo"
+                type="file"
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"
+                required
+              >
+            </p>
+            <button type="button">Subir material</button>
+          </fieldset>
+        </form>
+        <h3>Material compartido</h3>
+        <p>Aún no hay material para mostrar.</p>
+      </section>
+
+      <section id="iniciar-sesion" aria-labelledby="sesion-titulo">
+        <h2 id="sesion-titulo">Acceso para estudiantes</h2>
+        <p>El inicio de sesión con correo @usach.cl estará disponible más adelante.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Sambi — comunidad estudiantil USACH</p>
+    </footer>
+  </body>
+</html>
