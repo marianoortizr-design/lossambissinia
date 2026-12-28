@@ -1,1 +1,191 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="only light">
+    <title>Material de estudio | SAMBI USACH</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a href="index.html" class="brand">
+            <span class="brand-badge">S</span>
+            <span class="brand-name">SAMBI</span>
+          </a>
+          <nav aria-label="Navegación principal">
+            <ul class="nav-list">
+              <li><a href="calendario.html">Calendario</a></li>
+              <li><a href="material.html" class="active">Material</a></li>
+              <li><a href="ranking.html">Profesores</a></li>
+            </ul>
+          </nav>
+        </div>
 
+        <div class="topbar-right">
+          <a href="#acceso" id="btn-login-nav" class="btn-outline-sm">Acceso @usach.cl</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <h1>Material del módulo básico</h1>
+        <p>Apuntes, guías resueltas y PEP de semestres anteriores compartidos por estudiantes.</p>
+      </div>
+
+      <div class="filter-pills" id="filtros-material">
+        <button type="button" class="sort-pill active" data-ramo="Todos">Todos</button>
+        <button type="button" class="sort-pill" data-ramo="Cálculo I">Cálculo I</button>
+        <button type="button" class="sort-pill" data-ramo="Álgebra I">Álgebra I</button>
+        <button type="button" class="sort-pill" data-ramo="Física I">Física I</button>
+        <button type="button" class="sort-pill" data-ramo="Computación">Computación</button>
+      </div>
+
+      <div class="material-layout">
+        <section id="lista-material" class="material-list" aria-label="Documentos disponibles"></section>
+
+        <aside class="sidebar-card">
+          <h3>Compartir material</h3>
+          <form id="form-material">
+            <div class="form-group">
+              <label for="mat-titulo">Título del documento</label>
+              <input type="text" id="mat-titulo" placeholder="Ej. Resumen Límites y Continuidad" required>
+            </div>
+
+            <div class="form-group">
+              <label for="mat-ramo">Asignatura</label>
+              <select id="mat-ramo">
+                <option value="Cálculo I">Cálculo I</option>
+                <option value="Álgebra I">Álgebra I</option>
+                <option value="Física I">Física I</option>
+                <option value="Computación">Computación</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="mat-tipo">Tipo de material</label>
+              <select id="mat-tipo">
+                <option value="Apunte">Apunte / Resumen</option>
+                <option value="PEP Pasada">PEP Pasada</option>
+                <option value="Guía Resuelta">Guía Resuelta</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="mat-desc">Descripción breve</label>
+              <textarea id="mat-desc" rows="2" placeholder="Ej. Incluye ejercicios resueltos del 2025-2" required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="mat-archivo">Archivo (PDF o imagen)</label>
+              <input type="file" id="mat-archivo" accept=".pdf,.doc,.docx,.png,.jpg" required>
+            </div>
+
+            <button type="submit" class="btn-primary btn-full" style="border:none; cursor:pointer; font-family:inherit;">Subir aporte</button>
+          </form>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+      const materialBase = [
+        {
+          id: 1,
+          titulo: "PEP 1 Cálculo I (2025-2) con pauta",
+          ramo: "Cálculo I",
+          tipo: "PEP Pasada",
+          desc: "Enunciado oficial de coordinación más desarrollo paso a paso de los 4 problemas.",
+          autor: "camila.vega@usach.cl"
+        },
+        {
+          id: 2,
+          titulo: "Formulario completo Cinemática y Dinámica",
+          ramo: "Física I",
+          tipo: "Apunte",
+          desc: "Resumen de 4 páginas con diagramas de cuerpo libre típicos de PEP 1.",
+          autor: "diego.morales@usach.cl"
+        },
+        {
+          id: 3,
+          titulo: "Guía resuelta: Inducción y Sumatorias",
+          ramo: "Álgebra I",
+          tipo: "Guía Resuelta",
+          desc: "15 ejercicios resueltos desde nivel básico hasta tipo control.",
+          autor: "sofia.castro@usach.cl"
+        },
+        {
+          id: 4,
+          titulo: "Apuntes Python desde cero (Ciclos y Listas)",
+          ramo: "Computación",
+          tipo: "Apunte",
+          desc: "Ejemplos comentados listos para preparar los primeros laboratorios.",
+          autor: "lucas.silva@usach.cl"
+        }
+      ];
+
+      let materiales = JSON.parse(localStorage.getItem("sambi_material")) || materialBase;
+      let filtroActual = "Todos";
+
+      function renderizarMaterial() {
+        const listaEl = document.getElementById("lista-material");
+        listaEl.innerHTML = "";
+
+        const filtrados = filtroActual === "Todos"
+          ? materiales
+          : materiales.filter(m => m.ramo === filtroActual);
+
+        filtrados.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "material-card";
+          const claseTipo = item.tipo === "PEP Pasada" ? "badge-tipo pep" : "badge-tipo";
+
+          card.innerHTML = `
+            <div>
+              <div class="material-meta">
+                <span class="ramo-chip-sm">${item.ramo}</span>
+                <span class="${claseTipo}">${item.tipo}</span>
+                <span style="font-size:0.78rem; color:#5A6562;">Subido por ${item.autor}</span>
+              </div>
+              <h2>${item.titulo}</h2>
+              <p class="material-desc">${item.desc}</p>
+            </div>
+            <button type="button" class="btn-download" onclick="alert('Descargando vista previa: ${item.titulo}.pdf')">↓ Ver PDF</button>
+          `;
+          listaEl.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll("#filtros-material .sort-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#filtros-material .sort-pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          filtroActual = btn.dataset.ramo;
+          renderizarMaterial();
+        });
+      });
+
+      document.getElementById("form-material").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const titulo = document.getElementById("mat-titulo").value.trim();
+        const ramo = document.getElementById("mat-ramo").value;
+        const tipo = document.getElementById("mat-tipo").value;
+        const desc = document.getElementById("mat-desc").value.trim();
+        const usuario = localStorage.getItem("sambi_usuario") || "estudiante.demo@usach.cl";
+
+        materiales.unshift({ id: Date.now(), titulo, ramo, tipo, desc, autor: usuario });
+        localStorage.setItem("sambi_material", JSON.stringify(materiales));
+        e.target.reset();
+        renderizarMaterial();
+      });
+
+      renderizarMaterial();
+    </script>
+    <script src="autentificacion.js"></script>
+  </body>
+</html>
